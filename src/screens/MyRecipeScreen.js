@@ -22,31 +22,51 @@ import {
   
     useEffect(() => {
       const fetchrecipes = async () => {
-        
-        };
+        const storedRecipes = await AsyncStorage.getItem("customrecipes");
+        if (storedRecipes) {
+          setrecipes(JSON.parse(storedRecipes));
+        }
+        setLoading(false);
+      };
   
       fetchrecipes();
     }, []);
   
     const handleAddrecipe = () => {
-
+      navigation.navigate("RecipesFormScreen");
     };
   
     const handlerecipeClick = (recipe) => {
-
+      navigation.navigate("CustomRecipesScreen", { recipe });
     };
     const deleterecipe = async (index) => {
-    
+       try {
+        const updatedRecipes = [...recipes];
+        updatedRecipes.splice(index, 1); // Remove recipe from array
+        await AsyncStorage.setItem(
+          "customrecipes",
+          JSON.stringify(updatedRecipes)
+        ); // Update AsyncStorage
+        setrecipes(updatedRecipes); // Update state
+      } catch (error) {
+        console.error("Error deleting the recipe:", error);
+      }
     };
   
     const editrecipe = (recipe, index) => {
-
+      navigation.navigate("RecipesFormScreen", {
+        recipeToEdit: recipe,
+        recipeIndex: index,
+      });
     };
   
     return (
       <View style={styles.container}>
         {/* Back Button */}
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}
+        >
           <Text style={styles.backButtonText}>{"Back"}</Text>
         </TouchableOpacity>
   
@@ -63,18 +83,39 @@ import {
             ) : (
               recipes.map((recipe, index) => (
                 <View key={index} style={styles.recipeCard} testID="recipeCard">
-                  <TouchableOpacity testID="handlerecipeBtn" onPress={() => handlerecipeClick(recipe)}>
-                  
+                  <TouchableOpacity
+                    testID="handlerecipeBtn"
+                    onPress={() => handlerecipeClick(recipe)}
+                  >
+                    {recipe.image && (
+                      <Image
+                        source={{ uri: recipe.image }}
+                        style={styles.recipeImage}
+                      />
+                    )}
                     <Text style={styles.recipeTitle}>{recipe.title}</Text>
                     <Text style={styles.recipeDescription} testID="recipeDescp">
-                  
+                      {recipe.description?.substring(0, 50) + "..."}
                     </Text>
                   </TouchableOpacity>
   
                   {/* Edit and Delete Buttons */}
-                  <View style={styles.actionButtonsContainer} testID="editDeleteButtons">
-                    
-                
+                  <View
+                    style={styles.actionButtonsContainer}
+                    testID="editDeleteButtons"
+                  >
+                    <TouchableOpacity
+                      onPress={() => editrecipe(recipe, index)}
+                      style={styles.editButton}
+                    >
+                      <Text style={styles.editButtonText}>Edit</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => deleterecipe(index)}
+                      style={styles.deleteButton}
+                    >
+                      <Text style={styles.deleteButtonText}>Delete</Text>
+                    </TouchableOpacity>
                   </View>
                 </View>
               ))
@@ -100,11 +141,11 @@ import {
     },
     addButton: {
       backgroundColor: "#4F75FF",
-      padding: wp(.7),
+      padding: wp(0.7),
       alignItems: "center",
       borderRadius: 5,
-      width:300,
-     marginLeft:500
+      width: 300,
+      marginLeft: 500,
       // marginBottom: hp(2),
     },
     addButtonText: {
@@ -114,12 +155,12 @@ import {
     },
     scrollContainer: {
       paddingBottom: hp(2),
-      height:'auto',
-      display:'flex',
-      alignItems:'center',
-      justifyContent:'center',
-      flexDirection:'row',
-      flexWrap:'wrap'
+      height: "auto",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      flexDirection: "row",
+      flexWrap: "wrap",
     },
     norecipesText: {
       textAlign: "center",
@@ -164,7 +205,7 @@ import {
     },
     editButton: {
       backgroundColor: "#34D399",
-      padding: wp(.5),
+      padding: wp(0.5),
       borderRadius: 5,
       width: 100, // Adjust width of buttons to be more compact
       alignItems: "center",
@@ -176,7 +217,7 @@ import {
     },
     deleteButton: {
       backgroundColor: "#EF4444",
-      padding: wp(.5),
+      padding: wp(0.5),
       borderRadius: 5,
       width: 100, // Adjust width of buttons to be more compact
       alignItems: "center",
